@@ -1,29 +1,20 @@
-# HomeLab setup launcher — prepared for publication
+# Install HomeLab OpenCode on Windows
 
-Only `windows.ps1` and a copy of this README belong in the public
-`AlexSkellington/homelab-install` repository. Do not copy the parent repository,
-its history, profiles, installer assets, or credentials into that repository.
-
-The public launcher contains generic Windows setup code and the GitHub repository
-name. It installs Git and GitHub CLI through winget, opens GitHub sign-in only
-when needed, downloads the private installer, and runs OpenCode setup. Windows
-may request elevation while installing prerequisites. Existing machine settings
-remain managed by the private installer.
-
-**Published** as `AlexSkellington/homelab-install`. First-run command:
+Paste this into PowerShell:
 
 ```powershell
-& ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/AlexSkellington/homelab-install/main/windows.ps1')))
+& ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/AlexSkellington/homelab-install/main/windows.ps1' -UseBasicParsing)))
 ```
 
-No separate prerequisite commands, clone commands, or terminal restart are needed
-on a normal Windows installation with App Installer. The launcher updates the
-current console's PATH as well as relying on the installer's saved user PATH.
+The launcher uses Windows App Installer (`winget`) to install Git and GitHub CLI
+if needed. If GitHub opens a browser, sign in with an account that has access to
+`AlexSkellington/opencode-homelab`. Setup reuses your existing local machine settings.
 
-The source repository stays private. A first-time user must sign in to a GitHub
-account with access. Publishing this launcher does **not** make private code
-available without authentication. An entirely login-free install would require
-a separately reviewed public distribution of the installable bundle.
+Run `opencode` in the same console after setup. For future updates, use:
+
+```powershell
+homelab-install -Install opencode -Update
+```
 
 For local validation without running the full installer:
 
@@ -31,6 +22,4 @@ For local validation without running the full installer:
 & ./windows.ps1 -Check
 ```
 
-That checks the downloaded bundle and registers the update command; prerequisites
-and browser sign-in can still run if needed. The integration tests in the private
-repository use stubs and do not install prerequisites or authenticate.
+That checks the downloaded bundle and registers the update command.
