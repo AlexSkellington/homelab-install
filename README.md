@@ -1,6 +1,6 @@
 # HomeLab setup launcher — prepared for publication
 
-Only `windows.ps1` and a copy of this README belong in the proposed public
+Only `windows.ps1` and a copy of this README belong in the public
 `AlexSkellington/homelab-install` repository. Do not copy the parent repository,
 its history, profiles, installer assets, or credentials into that repository.
 
@@ -10,8 +10,7 @@ when needed, downloads the private installer, and runs OpenCode setup. Windows
 may request elevation while installing prerequisites. Existing machine settings
 remain managed by the private installer.
 
-**Not published yet.** Once the two-file launcher repository is published, the
-first-run command will be:
+**Published** as `AlexSkellington/homelab-install`. First-run command:
 
 ```powershell
 & ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/AlexSkellington/homelab-install/main/windows.ps1')))
