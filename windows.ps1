@@ -1,5 +1,5 @@
 # Standalone first-run launcher. Contains no credentials or machine configuration.
-# Designed for: & ([scriptblock]::Create((irm '<published raw URL>')))
+# Run from the public homelab-install repository or its raw GitHub URL.
 [CmdletBinding()]
 param(
     [ValidateSet('opencode','hermes','both')][string]$Install = 'opencode',
@@ -65,17 +65,23 @@ function Start-HomeLabSetup {
     $folder = Join-Path ([IO.Path]::GetTempPath()) ('homelab-setup-' + [guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $folder | Out-Null
     $file = Join-Path $folder 'install.ps1'
-    [IO.File]::WriteAllText($file, ($content -join "`n"), [Text.UTF8Encoding]::new($false))
-    $tokens = $null; $errors = $null
-    [void][Management.Automation.Language.Parser]::ParseFile($file, [ref]$tokens, [ref]$errors)
-    if ($errors) { throw 'GitHub returned an invalid installer script. No installer was started.' }
-    $arguments = @('-NoProfile','-ExecutionPolicy','Bypass','-File',$file,'-Repository',$repo,'-Install',$Install,'-Update','-NoPause')
-    if ($Check) { $arguments += '-Check' }
-    if ($Profile) { $arguments += @('-Profile',$Profile) }
-    # The bundle resolver pins its own complete checkout. Keep its saved ref on main for future updates.
-    & powershell.exe @arguments
-    if ($LASTEXITCODE -notin @(0,2)) { throw "HomeLab installation failed (exit $LASTEXITCODE)." }
-    $code = $LASTEXITCODE
+    try {
+        [IO.File]::WriteAllText($file, ($content -join "`n"), [Text.UTF8Encoding]::new($false))
+        $tokens = $null; $errors = $null
+        [void][Management.Automation.Language.Parser]::ParseFile($file, [ref]$tokens, [ref]$errors)
+        if ($errors) { throw 'GitHub returned an invalid installer script. No installer was started.' }
+        # Use the commit that supplied this script. Follow main on later updates.
+        $arguments = @('-NoProfile','-ExecutionPolicy','Bypass','-File',$file,'-Repository',$repo,
+            '-Ref','main','-BundleCommit',$sha,'-Install',$Install,'-Update','-NoPause')
+        if ($Check) { $arguments += '-Check' }
+        if ($Profile) { $arguments += @('-Profile',$Profile) }
+        & powershell.exe @arguments
+        $code = $LASTEXITCODE
+        if ($code -notin @(0,2)) { throw "HomeLab installation failed (exit $code)." }
+    } finally {
+        if ([IO.File]::Exists($file)) { [IO.File]::Delete($file) }
+        [IO.Directory]::Delete($folder)
+    }
     Refresh-SetupPath
     Write-Host 'Setup complete. You can now use: homelab-install -Install opencode -Update' -ForegroundColor Green
     $global:LASTEXITCODE = $code
