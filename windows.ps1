@@ -2,7 +2,7 @@
 # Run from the public homelab-install repository or its raw GitHub URL.
 [CmdletBinding()]
 param(
-    [ValidateSet('opencode','hermes','both')][string]$Install = 'opencode',
+    [ValidateSet('opencode')][string]$Install = 'opencode',
     [switch]$Check,
     [string]$Profile
 )
